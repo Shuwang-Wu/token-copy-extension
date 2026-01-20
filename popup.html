@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Token Copy Extension</title>
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="libs/bootstrap.min.css">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container-fluid px-0">
+    <header class="bg-primary text-white text-center py-3">
+      <h1 class="h4 mb-0">Token 复制助手</h1>
+    </header>
+    
+    <ul class="nav nav-tabs nav-justified" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#storage-tab" type="button" role="tab">存储 Token</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#cookie-tab" type="button" role="tab">Cookie Token</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#page-tab" type="button" role="tab">页面 Token</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#network-tab" type="button" role="tab">网络请求</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#history-tab" type="button" role="tab">历史记录</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#settings-tab" type="button" role="tab">设置</button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+      <div class="tab-pane fade show active" id="storage-tab" role="tabpanel">
+        <div class="p-3">
+          <h5 class="mb-3">LocalStorage / SessionStorage</h5>
+          <div class="token-list mb-3" id="storage-tokens"></div>
+          <button class="btn btn-primary w-100" id="refresh-storage">刷新</button>
+        </div>
+      </div>
+
+      <div class="tab-pane fade" id="cookie-tab" role="tabpanel">
+        <div class="p-3">
+          <h5 class="mb-3">Cookie Token</h5>
+          <div class="token-list mb-3" id="cookie-tokens"></div>
+          <button class="btn btn-primary w-100" id="refresh-cookie">刷新</button>
+        </div>
+      </div>
+
+      <div class="tab-pane fade" id="page-tab" role="tabpanel">
+        <div class="p-3">
+          <h5 class="mb-3">页面中的 Token</h5>
+          <div class="input-group mb-3">
+            <input type="text" class="form-control" id="token-search" placeholder="搜索 token 关键词...">
+            <button class="btn btn-outline-secondary" type="button" id="search-btn">搜索</button>
+          </div>
+          <div class="token-list mb-3" id="page-tokens"></div>
+          <button class="btn btn-primary w-100" id="refresh-page">刷新</button>
+        </div>
+      </div>
+
+      <div class="tab-pane fade" id="network-tab" role="tabpanel">
+        <div class="p-3">
+          <h5 class="mb-3">网络请求中的 Token</h5>
+          <div class="alert alert-info mb-3">
+            自动捕获网络请求中的 Authorization Token
+          </div>
+          <div class="token-list mb-3" id="network-tokens"></div>
+          <button class="btn btn-primary w-100 mb-2" id="refresh-network">刷新</button>
+          <button class="btn btn-danger w-100" id="clear-network">清空记录</button>
+        </div>
+      </div>
+
+      <div class="tab-pane fade" id="history-tab" role="tabpanel">
+        <div class="p-3">
+          <h5 class="mb-3">Token 历史记录</h5>
+          <div class="d-flex gap-2 mb-3">
+            <button class="btn btn-success flex-fill" id="export-history">导出历史</button>
+            <button class="btn btn-info flex-fill" id="import-history">导入历史</button>
+            <button class="btn btn-danger flex-fill" id="clear-history">清空历史</button>
+          </div>
+          <div class="alert alert-secondary mb-3">
+            显示所有已提取的 Token 历史记录
+          </div>
+          <div class="token-list" id="history-tokens"></div>
+        </div>
+      </div>
+
+      <div class="tab-pane fade" id="settings-tab" role="tabpanel">
+        <div class="p-3">
+          <h5 class="mb-3">设置</h5>
+          <div class="settings-content">
+            <div class="card mb-3">
+              <div class="card-header">
+                <h6 class="mb-0">自定义 Token 识别规则</h6>
+              </div>
+              <div class="card-body">
+                <div class="mb-3">
+                  <label class="form-label">Storage 关键词:</label>
+                  <input type="text" class="form-control" id="storage-keywords" placeholder="token,auth,jwt">
+                  <small class="form-text text-muted">用逗号分隔多个关键词</small>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Cookie 关键词:</label>
+                  <input type="text" class="form-control" id="cookie-keywords" placeholder="token,auth,jwt,access">
+                </div>
+              </div>
+            </div>
+            
+            <div class="card mb-3">
+              <div class="card-header">
+                <h6 class="mb-0">规则模板</h6>
+              </div>
+              <div class="card-body">
+                <select class="form-select mb-3" id="rule-template">
+                  <option value="">选择模板...</option>
+                  <option value="oauth2">OAuth2 标准</option>
+                  <option value="jwt">JWT 专用</option>
+                  <option value="general">通用模式</option>
+                </select>
+                <button class="btn btn-primary w-100" id="apply-template">应用模板</button>
+              </div>
+            </div>
+
+            <div class="card mb-3">
+              <div class="card-header">
+                <h6 class="mb-0">规则测试</h6>
+              </div>
+              <div class="card-body">
+                <input type="text" class="form-control mb-3" id="test-key" placeholder="输入键名进行测试">
+                <button class="btn btn-primary w-100 mb-3" id="test-rule">测试规则</button>
+                <div id="test-result" class="alert" style="display: none;"></div>
+              </div>
+            </div>
+
+            <div class="card mb-3">
+              <div class="card-header">
+                <h6 class="mb-0">规则管理</h6>
+              </div>
+              <div class="card-body">
+                <div class="d-flex gap-2 mb-2">
+                  <button class="btn btn-success flex-fill" id="export-rules">导出规则</button>
+                  <button class="btn btn-info flex-fill" id="import-rules">导入规则</button>
+                  <button class="btn btn-warning flex-fill" id="reset-rules">重置规则</button>
+                </div>
+                <div class="d-flex gap-2 mb-2">
+                  <button class="btn btn-purple flex-fill" id="analyze-performance">性能分析</button>
+                  <button class="btn btn-info flex-fill" id="upgrade-rules">升级规则</button>
+                </div>
+                <div id="rule-version-info" class="small text-muted"></div>
+              </div>
+            </div>
+
+            <div class="card mb-3">
+              <div class="card-header">
+                <h6 class="mb-0">Token 过期提醒</h6>
+              </div>
+              <div class="card-body">
+                <div class="form-check mb-3">
+                  <input class="form-check-input" type="checkbox" id="expire-reminder-enabled">
+                  <label class="form-check-label" for="expire-reminder-enabled">
+                    启用过期提醒
+                  </label>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">提前提醒时间（分钟）:</label>
+                  <input type="number" class="form-control" id="expire-reminder-minutes" value="5" min="1" max="60">
+                </div>
+              </div>
+            </div>
+
+            <button class="btn btn-primary w-100" id="save-settings">保存设置</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-container position-fixed top-0 end-0 p-3" id="notification-container"></div>
+    
+    <input type="file" id="import-history-file" accept=".json" style="display: none;">
+    <input type="file" id="import-rules-file" accept=".json" style="display: none;">
+  </div>
+  
+  <!-- jQuery -->
+  <script src="libs/jquery.min.js"></script>
+  <!-- Bootstrap JS Bundle (includes Popper) -->
+  <script src="libs/bootstrap.bundle.min.js"></script>
+  <!-- Custom JS -->
+  <script src="popup.js"></script>
+</body>
+</html>
